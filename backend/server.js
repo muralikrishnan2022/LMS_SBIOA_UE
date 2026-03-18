@@ -11,21 +11,23 @@ app.use(express.json());
 app.use('/api/auth', require('./routes/auth')(db));
 app.use('/api/books', require('./routes/books')(db));
 app.use('/api/issues', require('./routes/issues')(db));
-app.get('/api/health', (req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
+
+app.get('/api/health', (req, res) =>
+  res.json({ status: 'ok', time: new Date().toISOString() })
+);
 
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({ error: 'Internal server error' });
 });
 
-initDB().then(() => {
-  app.listen(PORT, () => {
-    console.log('\n📚 Library Management API running at http://localhost:' + PORT);
-    // console.log('\n🔑 Default credentials:');
-    // console.log('   Admin:  admin@library.com  /  Admin@123');
-    // console.log('   Member: member@library.com /  Member@123\n');
+initDB()
+  .then(() => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`\n📚 Library Management API running on port ${PORT}`);
+    });
+  })
+  .catch(err => {
+    console.error('Failed to initialize database:', err);
+    process.exit(1);
   });
-}).catch(err => {
-  console.error('Failed to initialize database:', err);
-  process.exit(1);
-});
